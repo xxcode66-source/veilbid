@@ -111,7 +111,10 @@ first in search.
 
 
 ## On-chain proof (12 Dec 2026)
-- Contract: 0x2e60a5673A2639267cD9034b460Cd3c57431D652 (Sepolia)
+- Contract: 0x247D55CbACcc8944e848CCe67e18747f9c577dd4 (Sepolia)
 - Full round auction #4: bids 500 vs 310 sealed -> price 310, winner Alice,
   trait Cursed, purse 640 (=1000-310-50). Tx hashes in README.
 - Repo: https://github.com/xxcode66-source/veilbid
+
+- Final contract (edition drops + buy chips + relic NFT bank): 0x247D55CbACcc8944e848CCe67e18747f9c577dd4
+- Demo: https://veilbid.vercel.app (update VITE_CONTRACT_ADDRESS to final contract)

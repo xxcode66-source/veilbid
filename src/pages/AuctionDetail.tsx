@@ -10,6 +10,7 @@ import { auctionStatus, formatChips, shortAddress, TRAITS } from "../lib/format"
 import { CountdownRing, StatusChip, useNow } from "../components/ui/Ui";
 import { CipherText, CountUp, ScrambleText, Typewriter } from "../components/effects/Effects";
 import { playSfx } from "../lib/sound";
+import { RelicArt } from "../components/auction/RelicArt";
 
 const STAGE_LABEL: Record<Exclude<BidStage, "idle" | "sealed">, string> = {
   encrypting: "Encrypting your bid with FHE…",
@@ -139,6 +140,7 @@ export function AuctionDetail({ id }: { id: number }) {
             <StatusChip status={status} />
           </div>
 
+          <RelicArt imageId={auction.imageId} trait={auction.trait} className="relative mt-6 aspect-[16/10] w-full" />
           <div className="relative mt-8 flex flex-wrap items-center gap-8">
             <CountdownRing endTime={auction.endTime} createdAt={auction.createdAt} />
             <div className="min-w-52 flex-1 space-y-3 font-mono text-sm">
@@ -158,8 +160,15 @@ export function AuctionDetail({ id }: { id: number }) {
               </p>
               <p className="flex items-center justify-between gap-4 rounded-xl bg-black/30 px-4 py-3">
                 <span className="text-[var(--color-dim)]">sealed bids</span>
-                <span className="font-bold">{auction.bidCount}</span>
+                <span className="font-bold">{auction.bidCount}{auction.supply > 1 ? ` · top ${auction.supply} mint the NFT` : ""}</span>
               </p>
+              {auction.supply > 1 && (
+                <p className="rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-3 text-[13px] leading-relaxed text-violet-200">
+                  <strong>Edition drop:</strong> {auction.supply} copies. The {auction.supply} highest sealed bids each mint this relic NFT
+                  and all pay one clearing price — the first losing bid. Bid big without fear: you never pay your own number.
+                  {auction.finalized ? ` ${auction.minted} minted at ${auction.winningBid} chips.` : ""}
+                </p>
+              )}
             </div>
           </div>
 
@@ -289,7 +298,12 @@ export function AuctionDetail({ id }: { id: number }) {
                   careful: its hidden trait might be a curse.
                 </p>
 
-                {!address ? (
+                {address && auction.seller.toLowerCase() === address.toLowerCase() ? (
+                  <div className="mt-6 rounded-2xl border border-[#f5c451]/30 bg-[#f5c451]/10 p-5 text-center">
+                    <p className="font-[family-name:var(--font-display)] text-lg font-bold text-[#f5c451]">This is your lot</p>
+                    <p className="mt-1 text-sm text-[var(--color-dim)]">You can't bid on it — but whatever price it fetches lands in your encrypted purse at the reveal. Watch the silhouettes fill up.</p>
+                  </div>
+                ) : !address ? (
                   <button onClick={() => void store.connect()} className="btn-gold mt-6 w-full rounded-2xl px-5 py-4">Connect wallet to bid</button>
                 ) : !hasPurse ? (
                   <button onClick={() => void store.claimPurse()} className="btn-gold mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4">

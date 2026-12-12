@@ -7,6 +7,50 @@
  */
 export const DARK_AUCTION_HOUSE_ABI = [
   {
+    "type": "constructor",
+    "inputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "CHIPS_PER_ETH",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_BUY_WEI",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "RELIC_COUNT",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
     "type": "function",
     "name": "RESERVE_PRICE",
     "inputs": [],
@@ -83,6 +127,13 @@ export const DARK_AUCTION_HOUSE_ABI = [
   },
   {
     "type": "function",
+    "name": "buyChips",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "payable"
+  },
+  {
+    "type": "function",
     "name": "claimPurse",
     "inputs": [],
     "outputs": [],
@@ -140,6 +191,11 @@ export const DARK_AUCTION_HOUSE_ABI = [
         "name": "durationSeconds",
         "type": "uint64",
         "internalType": "uint64"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ],
     "outputs": [
@@ -153,7 +209,88 @@ export const DARK_AUCTION_HOUSE_ABI = [
   },
   {
     "type": "function",
+    "name": "createEdition",
+    "inputs": [
+      {
+        "name": "lot",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "durationSeconds",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "supply",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "editionRevealHandles",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "handles",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "bidders",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "finalizeAuction",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "abiEncodedClear",
+        "type": "bytes",
+        "internalType": "bytes"
+      },
+      {
+        "name": "decryptionProof",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "finalizeEdition",
     "inputs": [
       {
         "name": "id",
@@ -229,6 +366,55 @@ export const DARK_AUCTION_HOUSE_ABI = [
         "name": "trait",
         "type": "uint8",
         "internalType": "uint8"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "supply",
+        "type": "uint16",
+        "internalType": "uint16"
+      },
+      {
+        "name": "minted",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getNFT",
+    "inputs": [
+      {
+        "name": "tokenId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "owner",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "trait",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "auctionId",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -261,6 +447,30 @@ export const DARK_AUCTION_HOUSE_ABI = [
     "type": "function",
     "name": "hasPurse",
     "inputs": [
+      {
+        "name": "player",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isWinner",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
       {
         "name": "player",
         "type": "address",
@@ -315,6 +525,56 @@ export const DARK_AUCTION_HOUSE_ABI = [
         "name": "",
         "type": "bytes32",
         "internalType": "euint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "nftCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "purchaseInfo",
+    "inputs": [
+      {
+        "name": "player",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "streak",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "bonusPct",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -392,6 +652,13 @@ export const DARK_AUCTION_HOUSE_ABI = [
     "stateMutability": "view"
   },
   {
+    "type": "function",
+    "name": "withdrawProceeds",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
     "type": "event",
     "name": "AuctionCreated",
     "inputs": [
@@ -418,6 +685,12 @@ export const DARK_AUCTION_HOUSE_ABI = [
         "type": "uint64",
         "indexed": false,
         "internalType": "uint64"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
       }
     ],
     "anonymous": false
@@ -474,6 +747,105 @@ export const DARK_AUCTION_HOUSE_ABI = [
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ChipsBought",
+    "inputs": [
+      {
+        "name": "player",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "weiPaid",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "chips",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "streak",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "EditionFinalized",
+    "inputs": [
+      {
+        "name": "id",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "clearingPrice",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "minted",
+        "type": "uint16",
+        "indexed": false,
+        "internalType": "uint16"
+      },
+      {
+        "name": "trait",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "NFTMinted",
+    "inputs": [
+      {
+        "name": "tokenId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "owner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "auctionId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "imageId",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
+      },
+      {
+        "name": "trait",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
       }
     ],
     "anonymous": false
@@ -584,12 +956,37 @@ export const DARK_AUCTION_HOUSE_ABI = [
   },
   {
     "type": "error",
+    "name": "BadImageId",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BadSupply",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BuyTooSmall",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "EditionFull",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "EmptyLot",
     "inputs": []
   },
   {
     "type": "error",
     "name": "InvalidKMSSignatures",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "IsEdition",
     "inputs": []
   },
   {
@@ -609,7 +1006,22 @@ export const DARK_AUCTION_HOUSE_ABI = [
   },
   {
     "type": "error",
+    "name": "NotEdition",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NotFinalized",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotOwner",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SellerCannotBid",
     "inputs": []
   },
   {

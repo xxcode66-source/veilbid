@@ -9,7 +9,7 @@ import { node } from "@zama-fhe/sdk/node";
 import { sepolia } from "@zama-fhe/sdk/chains";
 
 const RPC = process.env.SEPOLIA_RPC || "https://ethereum-sepolia-rpc.publicnode.com";
-const CONTRACT = process.env.VITE_CONTRACT_ADDRESS || "0x2e60a5673A2639267cD9034b460Cd3c57431D652";
+const CONTRACT = process.env.CONTRACT_ADDRESS; if (!CONTRACT) throw new Error("set CONTRACT_ADDRESS");
 const provider = new ethers.JsonRpcProvider(RPC);
 const abi = JSON.parse(readFileSync(new URL("../out/DarkAuctionHouse.sol/DarkAuctionHouse.json", import.meta.url), "utf8")).abi;
 
@@ -38,13 +38,20 @@ if (existsSync(bobPath)) {
   writeFileSync(bobPath, JSON.stringify({ address: bob.address, private_key: bob.privateKey }));
   chmodSync(bobPath, 0o600);
 }
+const carolPath = `${homedir()}/.config/veilbid/player3.json`;
+let carol;
+if (existsSync(carolPath)) carol = new ethers.Wallet(loadKey(carolPath), provider);
+else { carol = ethers.Wallet.createRandom().connect(provider);
+  writeFileSync(carolPath, JSON.stringify({ address: carol.address, private_key: carol.privateKey })); chmodSync(carolPath, 0o600); }
 console.log("Alice (bid 500):", alice.address);
+console.log("Carol (bid 310):", carol.address);
 console.log("Bob   (bid 310):", bob.address);
 
-const bobBal = await provider.getBalance(bob.address);
-if (bobBal < ethers.parseEther("0.002")) {
-  console.log("Funding Bob with 0.004 Sepolia ETH…");
-  await (await alice.sendTransaction({ to: bob.address, value: ethers.parseEther("0.004") })).wait();
+for (const w of [bob, carol]) {
+  if ((await provider.getBalance(w.address)) < ethers.parseEther("0.002")) {
+    console.log("Funding", w.address, "with 0.004 Sepolia ETH…");
+    await (await alice.sendTransaction({ to: w.address, value: ethers.parseEther("0.004") })).wait();
+  }
 }
 
 function sdkFor(wallet) {
@@ -59,7 +66,7 @@ const contractFor = (wallet) => new ethers.Contract(CONTRACT, abi, wallet);
 const log = (step, hash) => console.log(`✓ ${step}${hash ? `  https://sepolia.etherscan.io/tx/${hash}` : ""}`);
 
 // 1. Purses
-for (const [name, w] of [["Alice", alice], ["Bob", bob]]) {
+for (const [name, w] of [["Alice", alice], ["Bob (seller)", bob], ["Carol", carol]]) {
   const c = contractFor(w);
   if (!(await c.hasPurse(w.address))) {
     const tx = await c.claimPurse({ gasLimit: 1000000n });
@@ -80,15 +87,16 @@ async function encryptBid(wallet, amount) {
 }
 console.log("Encrypting bids (first call fetches the FHE public key)…");
 const aliceEnc = await encryptBid(alice, 500);
-const bobEnc = await encryptBid(bob, 310);
+const carolEnc = await encryptBid(carol, 310);
 log("Both bids encrypted off-chain");
 
 // 3. Auction (600s) + sealed bids
 const aliceC = contractFor(alice);
-const createTx = await aliceC.createAuction("E2E Proof Lot", 600n, { gasLimit: 2500000n });
+const bobC = contractFor(bob);
+const createTx = await bobC.createAuction("E2E Proof Lot", 420n, 0, { gasLimit: 2500000n });
 await createTx.wait();
 const id = Number(await aliceC.auctionCount()) - 1;
-log(`Created auction #${id} (600s)`, createTx.hash);
+log(`Bob created auction #${id} (420s, relic #0)`, createTx.hash);
 
 async function sealedBid(wallet, enc, name) {
   const tx = await contractFor(wallet).bid(id, enc.encryptedValues[0], enc.inputProof, { gasLimit: 4000000n });
@@ -96,7 +104,7 @@ async function sealedBid(wallet, enc, name) {
   log(`${name} sealed bid (ciphertext on-chain)`, tx.hash);
 }
 await sealedBid(alice, aliceEnc, "Alice");
-await sealedBid(bob, bobEnc, "Bob");
+await sealedBid(carol, carolEnc, "Carol");
 
 // 4. Wait for deadline, close, public decrypt [price, leader, trait]
 const auction = await aliceC.getAuction(id);
@@ -118,7 +126,7 @@ await finTx.wait();
 log("finalizeAuction — proof verified on-chain (FHE.checkSignatures)", finTx.hash);
 
 // 5. Refunds: Bob full 310 back, Alice 500−310=190 back
-for (const [name, w] of [["Alice (winner, bid−price)", alice], ["Bob (loser, full bid)", bob]]) {
+for (const [name, w] of [["Alice (winner, bid−price)", alice], ["Carol (loser, full bid)", carol]]) {
   const tx = await contractFor(w).claimRefund(id, { gasLimit: 1500000n });
   await tx.wait();
   log(`${name} refund claimed`, tx.hash);
@@ -136,3 +144,15 @@ const purseHandle = await aliceC.purseOf(alice.address);
 const values = await sdk.decryption.decryptValues([{ encryptedValue: purseHandle, contractAddress: CONTRACT }]);
 console.log("Alice decrypted purse:", String(values[purseHandle]), "chips (1000 − 310 price ± trait effect)");
 console.log("lotsWon(Alice):", String(await aliceC.lotsWon(alice.address)));
+console.log("imageId:", String(final[9]));
+// Daily claim + seller proceeds
+const dailyBefore = await aliceC.dailyInfo(alice.address);
+console.log("Alice dailyInfo: streak", String(dailyBefore[1]), "claimable", String(dailyBefore[2]));
+if (dailyBefore[2] > 0n) {
+  const dtx = await aliceC.claimDaily({ gasLimit: 1000000n }); await dtx.wait();
+  log("Alice claimed daily chips", dtx.hash);
+}
+const bobSdk = sdkFor(bob);
+const bobHandle = await bobC.purseOf(bob.address);
+const bobValues = await bobSdk.decryption.decryptValues([{ encryptedValue: bobHandle, contractAddress: CONTRACT }]);
+console.log("Bob (seller) decrypted purse:", String(bobValues[bobHandle]), "chips (1000 claim + 310 sale price = 1310 expected)");

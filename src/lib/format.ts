@@ -74,3 +74,18 @@ export function durationLabel(seconds: number): string {
   if (seconds < 86400) return `${Math.round(seconds / 3600)} h`;
   return `${Math.round(seconds / 86400)} d`;
 }
+
+/** The relic artwork bank — 24 pieces, chosen by the lot creator. */
+export const RELICS = [
+  "Cursed Crown", "Whispering Key", "Moonlit Relic", "Dragon Egg",
+  "Haunted Mask", "Emerald Skull", "Phoenix Quill", "Obsidian Dagger",
+  "Golden Hourglass", "Sea Crown", "Brass Heart", "Frost Lantern",
+  "Celestial Astrolabe", "Serpent Ring", "Chained Spellbook", "Storm Pearl",
+  "Kabuto Helm", "Island Dome", "Scarab Amulet", "Witch's Orb",
+  "Rune Axe", "Music Box", "Black Diamond", "Kitsune Mask",
+] as const;
+
+export function relicImage(imageId: number): string {
+  const n = ((imageId % RELICS.length) + RELICS.length) % RELICS.length;
+  return `/relics/relic-${String(n + 1).padStart(2, "0")}.webp`;
+}

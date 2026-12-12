@@ -92,3 +92,17 @@ input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Relic card idle shine sweep */
+@keyframes relic-sweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  55% { transform: translateX(230%) skewX(-18deg); }
+  100% { transform: translateX(230%) skewX(-18deg); }
+}
+.relic-sweep {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+  width: 45%;
+  animation: relic-sweep 5.5s ease-in-out infinite;
+}
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 18% { transform: scale(1.06); } 36% { transform: scale(1); } }
+.heartbeat { animation: heartbeat 1s ease-in-out infinite; }

@@ -16,9 +16,9 @@ echo "DarkAuctionHouse deployed: $ADDR"
 echo "Etherscan: https://sepolia.etherscan.io/address/$ADDR"
 
 # Seed lots: 1h, 15m, 24h — traits are sealed by encrypted randomness.
-"$CAST" send "$ADDR" "createAuction(string,uint64)" "Cursed Crown" 3600 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
-"$CAST" send "$ADDR" "createAuction(string,uint64)" "Whispering Key" 900 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
-"$CAST" send "$ADDR" "createAuction(string,uint64)" "Moonlit Relic" 86400 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
+"$CAST" send "$ADDR" "createAuction(string,uint64,uint8)" "Cursed Crown" 3600 0 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
+"$CAST" send "$ADDR" "createAuction(string,uint64,uint8)" "Whispering Key" 21600 1 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
+"$CAST" send "$ADDR" "createAuction(string,uint64,uint8)" "Moonlit Relic" 86400 2 --rpc-url "$RPC" --private-key "$PRIVATE_KEY" >/dev/null
 echo "Seeded 3 lots. Now set in .env / Vercel:"
 echo "  VITE_CONTRACT_ADDRESS=$ADDR"
 echo "  VITE_CHAIN_ID=11155111"

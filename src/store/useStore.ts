@@ -5,7 +5,7 @@ import { friendlyError } from "../lib/errors";
 import { connectWallet, injected, switchToSepolia } from "../lib/wallet";
 import { demo, DEMO_ME } from "../lib/demo";
 import * as chain from "../lib/contract";
-import { decryptOwnValue, encryptBid, publicDecryptReveal, resetFheSdk } from "../lib/fhe";
+import { decryptOwnValue, encryptBid, publicDecryptHandles, publicDecryptReveal, resetFheSdk } from "../lib/fhe";
 import type { Auction, Route } from "../lib/types";
 import { hashToRoute, routeToHash } from "../lib/types";
 
@@ -24,6 +24,8 @@ interface State {
   purseHandle: string | null;
   purseChips: number | null; // only ever the connected user's own decrypted value
   lotsWon: number;
+  dailyStreak: number;
+  buyBonusPct: number;
   myBids: Record<number, number>; // own decrypted bids only
   bidStage: BidStage;
   revealStage: RevealStage;
@@ -39,8 +41,9 @@ interface State {
   switchNetwork: () => Promise<void>;
   refresh: () => Promise<void>;
   claimPurse: () => Promise<void>;
+  buyChips: (ethAmount: string) => Promise<void>;
   revealPurse: () => Promise<void>;
-  createAuction: (lot: string, durationSeconds: number) => Promise<number | null>;
+  createAuction: (lot: string, durationSeconds: number, imageId: number, supply?: number) => Promise<number | null>;
   placeBid: (id: number, amount: number) => Promise<boolean>;
   revealMyBid: (id: number) => Promise<void>;
   runReveal: (id: number) => Promise<void>;
@@ -65,6 +68,8 @@ export const useStore = create<State>((set, get) => ({
   purseHandle: null,
   purseChips: null,
   lotsWon: 0,
+  dailyStreak: 0,
+  buyBonusPct: 0,
   myBids: {},
   bidStage: "idle",
   revealStage: "idle",
@@ -127,7 +132,9 @@ export const useStore = create<State>((set, get) => ({
     try {
       if (s.demoMode) {
         const ps = demo.purseState();
-        set({ auctions: demo.list(), hasPurse: ps.hasPurse, lotsWon: ps.lotsWon, loadingAuctions: false });
+        const auctions = demo.list();
+        notifyRivalBids(s.auctions, auctions);
+        set({ auctions, hasPurse: ps.hasPurse, lotsWon: ps.lotsWon, dailyStreak: ps.daily.streak, buyBonusPct: ps.daily.bonusPct, loadingAuctions: false });
         return;
       }
       if (!isContractConfigured) {
@@ -135,10 +142,11 @@ export const useStore = create<State>((set, get) => ({
         return;
       }
       const auctions = await chain.fetchAuctions(s.address);
+      notifyRivalBids(s.auctions, auctions);
       set({ auctions, loadingAuctions: false });
       if (s.address && s.chainId === CHAIN_ID) {
         const ps = await chain.fetchPurseState(s.address);
-        set({ hasPurse: ps.hasPurse, purseHandle: ps.handle, lotsWon: ps.lotsWon });
+        set({ hasPurse: ps.hasPurse, purseHandle: ps.handle, lotsWon: ps.lotsWon, dailyStreak: ps.daily.streak, buyBonusPct: ps.daily.bonusPct });
       }
     } catch (err) {
       set({ loadingAuctions: false });
@@ -152,6 +160,24 @@ export const useStore = create<State>((set, get) => ({
       if (s.demoMode) await demo.claimPurse();
       else await chain.txClaimPurse();
       toast.success("1,000 chips sealed into your purse. Nobody can see the balance — not even the contract's creator.");
+      await get().refresh();
+    } catch (err) {
+      toast.error(friendlyError(err));
+    }
+  },
+
+  buyChips: async (ethAmount) => {
+    const s = get();
+    try {
+      const chips = Math.floor(Number(ethAmount) * chain.CHIPS_PER_ETH * (100 + s.buyBonusPct) / 100);
+      if (s.demoMode) {
+        const r = await demo.buyChips(Number(ethAmount));
+        toast.success(`+${r.chips.toLocaleString()} chips sealed into your purse — streak day ${r.streak}.`);
+      } else {
+        await chain.txBuyChips(ethAmount);
+        toast.success(`+${chips.toLocaleString()} chips sealed into your encrypted purse.`);
+      }
+      set({ purseChips: null });
       await get().refresh();
     } catch (err) {
       toast.error(friendlyError(err));
@@ -176,13 +202,14 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 
-  createAuction: async (lot, durationSeconds) => {
+  createAuction: async (lot, durationSeconds, imageId, supply = 1) => {
     const s = get();
     try {
       let id: number | null = null;
-      if (s.demoMode) id = await demo.createAuction(lot, durationSeconds);
-      else await chain.txCreateAuction(lot, durationSeconds);
-      toast.success(`“${lot}” is on the block. Bids arrive sealed.`);
+      if (s.demoMode) id = await demo.createAuction(lot, durationSeconds, imageId, supply);
+      else if (supply > 1) await chain.txCreateEdition(lot, durationSeconds, imageId, supply);
+      else await chain.txCreateAuction(lot, durationSeconds, imageId);
+      toast.success(`“${lot}” is on the block. Every chip it sells for lands in your purse.`);
       await get().refresh();
       if (id === null) id = get().auctions[0]?.id ?? null;
       return id;
@@ -251,6 +278,12 @@ export const useStore = create<State>((set, get) => ({
       set({ revealStage: "decrypting" });
       if (s.demoMode) {
         await demo.finalize(id);
+      } else if (auction.supply > 1) {
+        if (!s.address) throw new Error("Connect your wallet to run the reveal.");
+        const handles = await chain.fetchEditionHandles(id);
+        const { abiEncodedClearValues, decryptionProof } = await publicDecryptHandles(s.address, handles);
+        set({ revealStage: "verifying" });
+        await chain.txFinalizeEdition(id, abiEncodedClearValues, decryptionProof);
       } else {
         if (!s.address) throw new Error("Connect your wallet to run the reveal.");
         const handles = await chain.fetchRevealHandles(id);
@@ -287,6 +320,20 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 }));
+
+/** The tension feed: when a rival seals a bid on a lot you're watching or
+ *  contesting, you feel it — but never learn the amount. */
+let firstLoad = true;
+function notifyRivalBids(prev: Auction[], next: Auction[]): void {
+  if (firstLoad) { firstLoad = false; return; }
+  const before = new Map(prev.map((a) => [a.id, a.bidCount]));
+  for (const a of next) {
+    const was = before.get(a.id);
+    if (was !== undefined && a.bidCount > was && !a.finalized && a.endTime * 1000 > Date.now()) {
+      toast(`A rival just sealed a bid on “${a.lot}”. ${a.bidCount} sealed bids — amounts unknown.`, { icon: "🕯️" });
+    }
+  }
+}
 
 /** Wallet lifecycle listeners + hash routing + polling. Call once. */
 export function initStore(): () => void {

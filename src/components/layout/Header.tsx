@@ -9,10 +9,7 @@ function Logo() {
   const navigate = useStore((s) => s.navigate);
   return (
     <button onClick={() => navigate({ name: "lobby" })} className="flex items-center gap-2.5" aria-label="VEILBID home">
-      <span className="relative grid h-10 w-10 place-items-center rounded-xl border border-[#f5c451]/40 bg-[#f5c451]/10">
-        <span className="font-[family-name:var(--font-display)] text-xl font-bold text-[#f5c451]">V</span>
-        <Lock size={11} className="absolute -bottom-1 -right-1 rounded-full bg-[#07080d] p-px text-emerald-300" />
-      </span>
+      <img src="/logo.png" alt="" className="h-11 w-11 object-contain drop-shadow-[0_4px_14px_rgba(245,196,81,0.45)] transition-transform duration-300 hover:-rotate-6 hover:scale-110" />
       <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-[0.18em]">VEIL<span className="text-[#f5c451]">BID</span></span>
     </button>
   );

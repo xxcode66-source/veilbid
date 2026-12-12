@@ -97,6 +97,17 @@ export interface PublicReveal {
  * return the payload finalizeAuction verifies on-chain via
  * FHE.checkSignatures. Order matters — do not reorder.
  */
+export async function publicDecryptHandles(
+  account: string,
+  handles: string[],
+): Promise<PublicReveal> {
+  const sdk = await getFheSdk(account);
+  const { abiEncodedClearValues, decryptionProof } = await sdk.decryption.decryptPublicValues(
+    handles as `0x${string}`[],
+  );
+  return { abiEncodedClearValues, decryptionProof };
+}
+
 export async function publicDecryptReveal(
   account: string,
   priceHandle: string,

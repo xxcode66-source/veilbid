@@ -8,7 +8,14 @@ bid, never your own. Your own bid is never revealed.
 A sealed-bid auction **game** built on the [Zama Protocol](https://docs.zama.org/protocol)
 (FHEVM) for the Zama Developer Program Season 5 — Confidential Gaming.
 
-Every player gets a private purse of **1,000 chips**. Auctions sell lots
+Every player claims a private purse of **1,000 free chips** — after that,
+chips are **bought with ETH** (1 ETH = 6,000,000 chips, ≈$10 ≈ 20,000;
+consecutive-day purchases earn up to +50% streak bonus). Lots carry artwork
+from a bank of **24 relic NFTs** with 3D tilt/holographic cards, and come in
+two modes: **classic 1-of-1 lots** (winner mints the NFT, pays the
+second-highest bid, own bid never revealed) and **edition drops** (supply
+of N, top-N sealed bids mint, everyone pays one uniform clearing price —
+the first losing bid). Sale prices land in the creator's encrypted purse. Auctions sell lots
 ("Cursed Crown", "Whispering Key", …), each hiding a trait generated with
 encrypted on-chain randomness: **Cursed** (−50 chips), **Hollow** (±0),
 **Blessed** (+100) or **Radiant** (+250), settled into the winner's encrypted
@@ -116,7 +123,7 @@ for production.
 
 ### Contract
 
-**Live on Sepolia:** [`0x2e60a5673A2639267cD9034b460Cd3c57431D652`](https://sepolia.etherscan.io/address/0x2e60a5673A2639267cD9034b460Cd3c57431D652)
+**Live on Sepolia:** [`0x247D55CbACcc8944e848CCe67e18747f9c577dd4`](https://sepolia.etherscan.io/address/0x247D55CbACcc8944e848CCe67e18747f9c577dd4)
 
 
 `contracts/DarkAuctionHouse.sol` (Solidity 0.8.27, `@fhevm/solidity` 0.13.4,
@@ -137,6 +144,14 @@ trait generation via `FHE.randEuint8(4)`, price clamping at close, and
 
 The winner's own bid (500) was never revealed — only the second-highest
 price, the winner, and the trait.
+
+**Edition drop + chip purchase proven (12 Dec 2026)** — edition of 2,
+sealed bids 500 / 310 / 200 (`node script/e2e-edition.mjs`): top two minted
+the relic NFT, both paid the uniform clearing price **200** (first losing
+bid), loser refunded in full, seller collected 2×200 into his encrypted
+purse (1,000 → 1,400), and a 0.0005 ETH chip purchase credited exactly
+3,000 chips (buyer purse 3,800 after paying clearing).
+Finalize tx: https://sepolia.etherscan.io/tx/0x0c2fb34f320d9d06ee2e405a0786cb47ca61ba53dfa05e1fcb576a76a86c64e9
 
 compiled artifact. Build + deploy:
 

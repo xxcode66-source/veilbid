@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Coins, Eye, Lock, LockOpen, Trophy, Wallet } from "lucide-react";
+import { Coins, Eye, Flame, Lock, LockOpen, Trophy, Wallet } from "lucide-react";
 import { useStore } from "../store/useStore";
 import { auctionStatus, formatChips, shortAddress } from "../lib/format";
 import { CipherText, CountUp, ScrambleText } from "../components/effects/Effects";
 import { StatusChip } from "../components/ui/Ui";
+import { RelicArt } from "../components/auction/RelicArt";
+import { RELICS, TRAITS } from "../lib/format";
+import { fetchMyNFTs, type OwnedNFT } from "../lib/contract";
+import { BuyChips } from "../components/auction/BuyChips";
 
 export function Vault() {
   const store = useStore();
@@ -12,6 +16,12 @@ export function Vault() {
   const [revealing, setRevealing] = useState(false);
   const [scrambleKey, setScrambleKey] = useState(0);
   const myAuctions = auctions.filter((a) => a.myHasBid);
+  const myCollection = auctions.filter((a) => a.finalized && address && a.winner?.toLowerCase() === address.toLowerCase());
+  const collectedIds = new Set(myCollection.map((a) => a.imageId));
+  const [nfts, setNfts] = useState<OwnedNFT[]>([]);
+  useEffect(() => {
+    if (!demoMode && address) void fetchMyNFTs(address).then(setNfts).catch(() => setNfts([]));
+  }, [demoMode, address, auctions.length]);
 
   const reveal = async () => {
     setRevealing(true);
@@ -99,6 +109,39 @@ export function Vault() {
           <button onClick={() => navigate({ name: "hall" })} className="btn-ghost mt-6 rounded-full px-5 py-2.5 text-sm">Browse live lots</button>
         </section>
       </div>
+
+      {hasPurse && <div className="mt-5"><BuyChips /></div>}
+
+      <section className="mt-10" aria-label="My relic collection">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold">
+          Relic collection <span className="text-base font-normal text-[var(--color-faint)]">{collectedIds.size} / {RELICS.length} pieces</span>
+        </h2>
+        {!demoMode && nfts.length > 0 ? (
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {nfts.map((n) => (
+              <button key={n.tokenId} onClick={() => navigate({ name: "auction", id: n.auctionId })} className="text-left">
+                <RelicArt imageId={n.imageId} trait={n.trait} className="aspect-square w-full" />
+                <p className="mt-2 font-[family-name:var(--font-display)] font-bold">{RELICS[n.imageId]}</p>
+                <p className="font-mono text-xs text-[var(--color-faint)]">NFT #{n.tokenId} · {TRAITS[n.trait]?.name} · lot #{n.auctionId}</p>
+              </button>
+            ))}
+          </div>
+        ) : myCollection.length === 0 ? (
+          <div className="glass mt-4 p-10 text-center text-[var(--color-dim)]">
+            No relics yet. Win a lot or an edition drop and the minted NFT — aura and all — lives here. Collect all {RELICS.length}.
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {myCollection.map((a) => (
+              <button key={a.id} onClick={() => navigate({ name: "auction", id: a.id })} className="text-left">
+                <RelicArt imageId={a.imageId} trait={a.trait} className="aspect-square w-full" />
+                <p className="mt-2 font-[family-name:var(--font-display)] font-bold">{a.lot}</p>
+                <p className="font-mono text-xs text-[var(--color-faint)]">paid {a.winningBid} chips</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="mt-10" aria-label="My sealed bids">
         <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold">My sealed bids</h2>
