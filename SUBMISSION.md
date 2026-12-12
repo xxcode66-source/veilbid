@@ -14,7 +14,7 @@ until every link below is final.
 
 ### Step 1: Register
 - Email * — (Axell)
-- GitHub profile * — https://github.com/… (Axell)
+- GitHub profile * — https://github.com/xxcode66-source
 - X Profile * — https://x.com/… (Axell)
 - LinkedIn (optional) — skip
 - Team members (optional) — skip (solo)
@@ -35,30 +35,39 @@ until every link below is final.
 
 ## Description draft (paste-ready)
 
-VEILBID is a sealed-bid Vickrey auction game with cursed lots — a game that could not exist on a transparent
-blockchain. Every player claims a private purse of 1,000 chips — an
-encrypted balance. Auctions sell lots like the "Cursed Crown"; each player
-places exactly one FHE-encrypted bid. Nobody can see any bid, any purse,
-the running highest bid, or who is leading — the DarkAuctionHouse contract
-compares ciphertexts it cannot read, enforces "bid above your purse counts
-as 0" and "ties go to the earlier bidder" entirely on encrypted state.
-Each lot also hides a trait sealed by on-chain encrypted randomness
-(Cursed/Hollow/Blessed/Radiant, settled into the winner's encrypted purse),
-so you bid blind on what the lot is even worth. Under Vickrey rules the
-winner pays the second-highest bid, never their own — bidding your true
-value is the dominant strategy, and it only works because the second price
-is encrypted. After the deadline, only the price, the winner and the trait
-are decrypted through the KMS and verified on-chain with
-FHE.checkSignatures; the winner's own bid and every losing bid stay
-encrypted forever.
+VEILBID is a sealed-bid auction game with cursed relic NFTs — a game that
+could not exist on a transparent blockchain. Every player claims a private
+purse of 1,000 free chips (an encrypted balance); after that chips are
+bought with ETH (1 ETH = 6,000,000 chips) with consecutive-day streak
+bonuses. Creators mint lots from a bank of 24 relic artworks in two modes:
+classic 1-of-1 lots under Vickrey rules (winner pays the second-highest
+bid, never their own, and their bid stays encrypted forever) and edition
+drops (supply of N, the top-N sealed bids mint the NFT, everyone pays one
+uniform clearing price — the first losing bid). Sale prices land in the
+creator's encrypted purse, so making lots others covet is its own economy.
+Every lot hides a trait sealed by on-chain encrypted randomness
+(Cursed/Hollow/Blessed/Radiant) settled into winners' encrypted purses.
+Nobody can see any bid, any purse, the running highest bid, or who is
+leading — the DarkAuctionHouse contract compares ciphertexts it cannot
+read, enforces "bid above your purse counts as 0" and "ties go to the
+earlier bidder" entirely on encrypted state. After the deadline, only the
+price, winner and trait are decrypted through the KMS and verified
+on-chain with FHE.checkSignatures.
+
+Proven on Sepolia (contract 0x247D55CbACcc8944e848CCe67e18747f9c577dd4):
+classic round 500 vs 310 settled at 310 with a Cursed trait; edition drop
+500/310/200 minted 2 NFTs at a 200 clearing price; a 0.0005 ETH purchase
+credited exactly 3,000 chips.
 
 Why it matters: on a public chain a sealed-bid auction is theatre — the
-last bidder always wins by one. VEILBID makes confidentiality visible:
+last bidder always wins by one, and whales intimidate everyone else out.
+VEILBID makes confidentiality visible: 3D holographic relic cards,
 ciphertext handles instead of numbers, anonymous bidder silhouettes, a
-wax-seal bid moment, and a reveal ceremony. Built with the Zama Protocol
-(@zama-fhe/sdk, web transport) + ethers on Sepolia, React 19 + Vite +
-Tailwind 4 frontend. A built-in Demo mode lets anyone play a full round in
-five minutes without a wallet.
+wax-seal bid moment, rival-bid tension alerts, a House Champions
+leaderboard (wins are public, bids never are), and a reveal ceremony.
+Built with the Zama Protocol (@zama-fhe/sdk, web transport) + ethers on
+Sepolia, React 19 + Vite + Tailwind 4 frontend. A built-in Demo mode lets
+anyone play a full round in five minutes without a wallet.
 
 ## X thread draft (tag @zama, #ZamaDeveloperProgram)
 
@@ -72,15 +81,17 @@ browser before it touches the chain. The current leader? Nobody knows —
 not rivals, not the seller, not even the contract. It compares
 ciphertexts it cannot read.
 
-3/ At the deadline, only the winner + winning price are decrypted via the
-KMS and verified on-chain (FHE.checkSignatures). Losing bids stay
-encrypted forever. Losers get their chips back.
+3/ Two modes: classic 1-of-1 lots (Vickrey — winner pays the
+second-highest bid, own bid never revealed) and edition drops (top-N
+sealed bids mint the relic NFT, all pay one clearing price). Chips are
+bought with ETH after the free first 1,000; sale prices land in the
+creator's encrypted purse.
 
 4/ Confidentiality you can see: scrambling ciphertext instead of numbers,
 anonymous bidder silhouettes, a wax-seal moment when your bid lands, and a
 reveal ceremony at the end. [attach demo video / screenshots]
 
-5/ Play it: [demo URL] · Code: [repo URL]
+5/ Play it: https://veilbid.vercel.app · Code: https://github.com/xxcode66-source/veilbid
 VEILBID is a hackathon project built for the Zama Developer Program and is
 not affiliated with Zama. #ZamaDeveloperProgram
 
@@ -98,12 +109,11 @@ first in search.
 
 ## Checklist before submit
 
-- [ ] DarkAuctionHouse deployed on Sepolia; address in VITE_CONTRACT_ADDRESS
-- [ ] Full round played on Sepolia: claim → bid (2 wallets) → close →
-      reveal → finalize → refund; tx hashes saved
+- [x] DarkAuctionHouse deployed on Sepolia (0x247D…7dd4); address in VITE_CONTRACT_ADDRESS ← Axell to update on Vercel
+- [x] Full rounds played on Sepolia: classic + edition drop + chip purchase; tx hashes in README
 - [ ] Frontend deployed (Vercel) with the contract address; demo link works
       in a fresh browser, wallet connect + Sepolia switch tested
-- [ ] GitHub repo public, README + disclaimer present
+- [x] GitHub repo public, README + disclaimer present
 - [ ] 3-min video, real person presenting (script in README), posted on X
       tagging @zama #ZamaDeveloperProgram (or YouTube/Loom)
 - [ ] X thread posted with disclaimer + demo + repo links
