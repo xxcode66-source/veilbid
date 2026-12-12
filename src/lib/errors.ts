@@ -9,7 +9,7 @@ export const CONTRACT_ERROR_MESSAGES: Record<string, string> = {
   AuctionEnded: "This auction has ended — bids are closed.",
   AlreadyBid: "You already sealed a bid on this lot. One bid per player.",
   BuyTooSmall: "Minimum purchase is 0.0005 ETH (3,000 chips).",
-  SellerCannotBid: "You created this lot — you can't bid on it. Its sale price lands in your purse instead.",
+  SellerCannotBid: "You created this lot — you can't bid on it. You earn 80% of its sale price in ETH instead.",
   BadImageId: "Pick a relic artwork from the bank.",
   AuctionStillRunning: "The auction is still running. The seal breaks at the deadline.",
   AlreadyClosed: "This auction is already closed and awaiting reveal.",

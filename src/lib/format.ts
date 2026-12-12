@@ -63,10 +63,10 @@ export function scramble(seed: string, length = 10): string {
 }
 
 export const TRAITS = [
-  { name: "Cursed", effect: "−50 chips from the winner's purse", blurb: "The lot bites back." },
+  { name: "Cursed", effect: "−1,000 chips from the winner's purse", blurb: "The lot bites back." },
   { name: "Hollow", effect: "No effect", blurb: "Beautiful. Empty. Yours." },
-  { name: "Blessed", effect: "+100 chips to the winner's purse", blurb: "Fortune favours the sealed." },
-  { name: "Radiant", effect: "+250 chips to the winner's purse", blurb: "A jackpot hiding in plain sight." },
+  { name: "Blessed", effect: "+2,000 chips to the winner's purse", blurb: "Fortune favours the sealed." },
+  { name: "Radiant", effect: "+5,000 chips to the winner's purse", blurb: "A jackpot hiding in plain sight." },
 ] as const;
 
 export function durationLabel(seconds: number): string {

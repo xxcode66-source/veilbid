@@ -23,13 +23,16 @@ describe("demo engine — Vickrey + cursed lots", () => {
     const claim = demo.claimPurse();
     await vi.advanceTimersByTimeAsync(1000);
     await claim;
-    // Cursed Crown (id 0) has rival bids 180/240/310. Bid 500 → win, pay 310.
-    const bid = demo.bid(0, 500);
+    const buy = demo.buyChips(0.001); // +6,000 chips
+    await vi.advanceTimersByTimeAsync(1000);
+    await buy;
+    // Cursed Crown (id 0) has rival bids 1800/2400/3100. Bid 5000 → win, pay 3100.
+    const bid = demo.bid(0, 5000);
     await vi.advanceTimersByTimeAsync(1000);
     await bid;
     const purseP = demo.decryptPurse();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(await purseP).toBe(500);
+    expect(await purseP).toBe(2000);
 
     vi.setSystemTime(new Date("2026-12-12T12:06:00Z")); // past the 5-min deadline
     const close = demo.close(0);
@@ -38,7 +41,7 @@ describe("demo engine — Vickrey + cursed lots", () => {
     const fin = demo.finalize(0);
     await vi.advanceTimersByTimeAsync(2000);
     const result = await fin;
-    expect(result.winningBid).toBe(310); // second price, not 500
+    expect(result.winningBid).toBe(3100); // second price, not 5000
     expect(result.trait).toBeGreaterThanOrEqual(0);
     expect(result.trait).toBeLessThanOrEqual(3);
 
@@ -46,7 +49,7 @@ describe("demo engine — Vickrey + cursed lots", () => {
     expect(purseBefore).toBeGreaterThan(0);
     const refund = demo.refund(0);
     await vi.advanceTimersByTimeAsync(1000);
-    expect(await refund).toBe(190); // 500 − 310 back
+    expect(await refund).toBe(1900); // 5000 − 3100 back
   });
 
   it("a bid above the purse silently counts as 0", async () => {

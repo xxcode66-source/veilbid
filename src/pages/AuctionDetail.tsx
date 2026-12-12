@@ -71,14 +71,14 @@ export function AuctionDetail({ id }: { id: number }) {
   const { auctions, navigate, address, hasPurse, purseChips, bidStage, revealStage, myBids } = store;
   const auction = auctions.find((a) => a.id === id);
   const now = useNow(1000);
-  const [amount, setAmount] = useState(250);
-  const [amountText, setAmountText] = useState("250");
+  const [amount, setAmount] = useState(2500);
+  const [amountText, setAmountText] = useState("2500");
   const [scrambleKey, setScrambleKey] = useState(0);
   const confettiFired = useRef(false);
 
   const status = auction ? auctionStatus(auction, now) : "open";
   const iWon = Boolean(auction?.finalized && address && auction.winner?.toLowerCase() === address.toLowerCase());
-  const maxBid = purseChips ?? 1000;
+  const maxBid = purseChips ?? 20000;
 
   useEffect(() => {
     if (iWon && !confettiFired.current) {
@@ -301,7 +301,7 @@ export function AuctionDetail({ id }: { id: number }) {
                 {address && auction.seller.toLowerCase() === address.toLowerCase() ? (
                   <div className="mt-6 rounded-2xl border border-[#f5c451]/30 bg-[#f5c451]/10 p-5 text-center">
                     <p className="font-[family-name:var(--font-display)] text-lg font-bold text-[#f5c451]">This is your lot</p>
-                    <p className="mt-1 text-sm text-[var(--color-dim)]">You can't bid on it — but whatever price it fetches lands in your encrypted purse at the reveal. Watch the silhouettes fill up.</p>
+                    <p className="mt-1 text-sm text-[var(--color-dim)]">You can't bid on it — but you earn 80% of its sale price in ETH at the reveal — the chips winners pay are burned. Watch the silhouettes fill up.</p>
                   </div>
                 ) : !address ? (
                   <button onClick={() => void store.connect()} className="btn-gold mt-6 w-full rounded-2xl px-5 py-4">Connect wallet to bid</button>

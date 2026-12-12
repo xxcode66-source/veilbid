@@ -45,12 +45,12 @@ function seed(): void {
     bids: botBids.map((amount, i) => ({ bidder: BOTS[(id + i) % BOTS.length]!, amount, seq: seq++ })),
   });
   auctions = [
-    mk(0, "Cursed Crown", 5 * 60, [180, 240, 310], 0),
-    mk(1, "Whispering Key", 14 * 60, [95, 150], 1),
-    mk(2, "Moonlit Relic", 58 * 60, [420, 385, 460, 290], 2),
-    mk(3, "Dragon's Ledger", 23 * 3600, [610], 3),
-    mk(4, "Veil of Echoes", 90, [120, 175, 140, 205, 160], 4),
-    { ...mk(5, "Black Diamond — Edition of 10", 8 * 60, [90, 140, 210, 175, 260, 320, 130, 240, 190, 285, 160, 225], 22), supply: 10 },
+    mk(0, "Cursed Crown", 5 * 60, [1800, 2400, 3100], 0),
+    mk(1, "Whispering Key", 14 * 60, [950, 1500], 1),
+    mk(2, "Moonlit Relic", 58 * 60, [4200, 3850, 4600, 2900], 2),
+    mk(3, "Dragon's Ledger", 23 * 3600, [6100], 3),
+    mk(4, "Veil of Echoes", 90, [1200, 1750, 1400, 2050, 1600], 4),
+    { ...mk(5, "Black Diamond — Edition of 10", 8 * 60, [900, 1400, 2100, 1750, 2600, 3200, 1300, 2400, 1900, 2850, 1600, 2250], 22), supply: 10 },
   ];
 }
 
@@ -102,7 +102,7 @@ export const demo = {
     window.setTimeout(() => {
       const a = auctions.find((x) => x.id === id);
       if (a && !a.finalized && a.endTime > now()) {
-        a.bids.push({ bidder: BOTS[id % BOTS.length]!, amount: 80 + Math.floor(Math.random() * 260), seq: seq++ });
+        a.bids.push({ bidder: BOTS[id % BOTS.length]!, amount: 800 + Math.floor(Math.random() * 2600), seq: seq++ });
         window.dispatchEvent(new CustomEvent("veilbid:demo-refresh"));
       }
     }, 6000);
@@ -121,6 +121,7 @@ export const demo = {
     purse -= effective;
     a.bids.push({ bidder: DEMO_ME, amount: effective, seq: seq++ });
     a.myHasBid = true;
+    if (a.endTime - now() < 60) a.endTime = now() + 60; // anti-snipe
   },
   async myBidAmount(id: number): Promise<number | null> {
     await delay(800);
@@ -151,18 +152,18 @@ export const demo = {
       const winners = valid.slice(0, a.supply);
       const firstLosing = valid[a.supply]?.amount ?? 0;
       const clearing = winners.length
-        ? Math.min(winners[winners.length - 1]!.amount, Math.max(firstLosing, 25))
+        ? Math.min(winners[winners.length - 1]!.amount, Math.max(firstLosing, 500))
         : 0;
       a.winners = winners.map((w) => w.bidder);
       a.minted = winners.length;
       a.winner = winners[0]?.bidder ?? null;
       a.winningBid = clearing;
-      if (a.seller === DEMO_ME) purse += clearing * winners.length;
+      // chips burned; creator paid 80% in ETH (on-chain)
       if (a.winners.includes(DEMO_ME)) {
         lotsWonCount += 1;
-        if (a.trait === 0) purse = Math.max(0, purse - 50);
-        if (a.trait === 2) purse += 100;
-        if (a.trait === 3) purse += 250;
+        if (a.trait === 0) purse = Math.max(0, purse - 1000);
+        if (a.trait === 2) purse += 2000;
+        if (a.trait === 3) purse += 5000;
       }
       return { winner: a.winner, winningBid: clearing, trait: a.trait };
     }
@@ -171,15 +172,15 @@ export const demo = {
     a.winner = top ? top.bidder : null;
     a.winners = top ? [top.bidder] : [];
     a.minted = top ? 1 : 0;
-    // Vickrey: winner pays the second-highest bid, floored at the 25-chip
+    // Vickrey: winner pays the second-highest bid, floored at the 500-chip
     // reserve, capped at their own bid. Their own bid is never revealed.
-    a.winningBid = top ? Math.min(top.amount, Math.max(second?.amount ?? 0, 25)) : 0;
-    if (a.seller === DEMO_ME && top && top.bidder !== DEMO_ME) purse += a.winningBid; // creator proceeds
+    a.winningBid = top ? Math.min(top.amount, Math.max(second?.amount ?? 0, 500)) : 0;
+    // chips burned; creator paid 80% in ETH (on-chain)
     if (top?.bidder === DEMO_ME) {
       lotsWonCount += 1;
-      if (a.trait === 0) purse = Math.max(0, purse - 50);
-      if (a.trait === 2) purse += 100;
-      if (a.trait === 3) purse += 250;
+      if (a.trait === 0) purse = Math.max(0, purse - 1000);
+      if (a.trait === 2) purse += 2000;
+      if (a.trait === 3) purse += 5000;
     }
     return { winner: a.winner, winningBid: a.winningBid, trait: a.trait };
   },

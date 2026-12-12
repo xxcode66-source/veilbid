@@ -15,12 +15,12 @@ from a bank of **24 relic NFTs** with 3D tilt/holographic cards, and come in
 two modes: **classic 1-of-1 lots** (winner mints the NFT, pays the
 second-highest bid, own bid never revealed) and **edition drops** (supply
 of N, top-N sealed bids mint, everyone pays one uniform clearing price —
-the first losing bid). Sale prices land in the creator's encrypted purse. Auctions sell lots
+the first losing bid). Chips winners pay are **burned** and the creator is paid **80% of their ETH value** from the chip-sale pool (house keeps 20%) — creators earn real ETH and chips deflate. Bids in the final minute extend the deadline by 60s (anti-snipe). Auctions sell lots
 ("Cursed Crown", "Whispering Key", …), each hiding a trait generated with
-encrypted on-chain randomness: **Cursed** (−50 chips), **Hollow** (±0),
-**Blessed** (+100) or **Radiant** (+250), settled into the winner's encrypted
+encrypted on-chain randomness: **Cursed** (−1,000 chips), **Hollow** (±0),
+**Blessed** (+2,000) or **Radiant** (+5,000), settled into the winner's encrypted
 purse. Each player places **one sealed, encrypted bid** per lot under
-**Vickrey rules** — the winner pays the second-highest bid (25-chip reserve),
+**Vickrey rules** — the winner pays the second-highest bid (500-chip reserve),
 so bidding your true value is the dominant strategy. Nobody can see any bid,
 any purse, the highest or second-highest bid, the leader, or the trait.
 After the deadline, only the **price, the winner and the trait** are revealed
@@ -123,7 +123,7 @@ for production.
 
 ### Contract
 
-**Live on Sepolia:** [`0x247D55CbACcc8944e848CCe67e18747f9c577dd4`](https://sepolia.etherscan.io/address/0x247D55CbACcc8944e848CCe67e18747f9c577dd4)
+**Live on Sepolia:** [`0x5Fd2A8E978c22D5bc11bb59f25Ef0Adf9a87Bdd1`](https://sepolia.etherscan.io/address/0x5Fd2A8E978c22D5bc11bb59f25Ef0Adf9a87Bdd1)
 
 
 `contracts/DarkAuctionHouse.sol` (Solidity 0.8.27, `@fhevm/solidity` 0.13.4,
@@ -152,6 +152,12 @@ bid), loser refunded in full, seller collected 2×200 into his encrypted
 purse (1,000 → 1,400), and a 0.0005 ETH chip purchase credited exactly
 3,000 chips (buyer purse 3,800 after paying clearing).
 Finalize tx: https://sepolia.etherscan.io/tx/0x0c2fb34f320d9d06ee2e405a0786cb47ca61ba53dfa05e1fcb576a76a86c64e9
+
+**Economy v2 proven (12 Dec 2026)** — edition of 2, sealed bids
+5000 / 3100 / 2000 after chip purchases (`node script/e2e-economy.mjs`):
+clearing **2000**, **4,000 chips burned**, creator paid **0.000533 ETH**
+(80% of sale value) from the chip-sale pool, reserve 500.
+Finalize tx: https://sepolia.etherscan.io/tx/0xede6d6cfb9f4cfedb5cf4f23c76773cf554d6f4e26421f510029b64ac67a2cc0
 
 compiled artifact. Build + deploy:
 

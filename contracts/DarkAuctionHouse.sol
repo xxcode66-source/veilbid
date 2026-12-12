@@ -34,7 +34,13 @@ contract DarkAuctionHouse is ZamaEthereumConfig {
         owner = msg.sender;
     }
     uint64 public constant STARTING_CHIPS = 1000;
-    uint64 public constant RESERVE_PRICE = 25;
+    uint64 public constant RESERVE_PRICE = 500;
+    // Sale proceeds: the chips winners pay are burned (the sink), and the
+    // creator is paid 80% of their ETH value from the chip-sale pool.
+    // The house keeps 20%. Creators earn real ETH, chips deflate.
+    uint256 public constant CREATOR_SHARE_PCT = 80;
+    uint256 public totalChipsBurned;
+    uint256 public totalCreatorPaidWei;
     // Chips are bought, not farmed: the first 1,000 are free (claimPurse),
     // after that players exchange ETH for chips. ~$10 of ETH = 20,000 chips
     // at 1 ETH = 6,000,000 chips. Buying on consecutive days builds a
@@ -93,6 +99,8 @@ contract DarkAuctionHouse is ZamaEthereumConfig {
     event PurseClaimed(address indexed player);
     event AuctionCreated(uint256 indexed id, string lot, address indexed seller, uint64 endTime, uint8 imageId);
     event ChipsBought(address indexed player, uint256 weiPaid, uint64 chips, uint256 streak);
+    event CreatorPaid(address indexed creator, uint256 auctionId, uint64 chipsBurned, uint256 weiPaid);
+    event DeadlineExtended(uint256 indexed id, uint64 newEndTime);
     event NFTMinted(uint256 indexed tokenId, address indexed owner, uint256 indexed auctionId, uint8 imageId, uint8 trait);
     event EditionFinalized(uint256 indexed id, uint64 clearingPrice, uint16 minted, uint8 trait);
     event BidPlaced(uint256 indexed id, address indexed bidder, uint256 bidCount);
@@ -288,6 +296,13 @@ contract DarkAuctionHouse is ZamaEthereumConfig {
         FHE.allowThis(newLeader);
 
         a.bidCount += 1;
+        // Anti-snipe: a bid in the final minute extends the deadline by
+        // 60s, so the last-minute war actually happens instead of a
+        // silent steal at the buzzer.
+        if (a.endTime - block.timestamp < 60) {
+            a.endTime = uint64(block.timestamp + 60);
+            emit DeadlineExtended(id, a.endTime);
+        }
         _bidders[id].push(msg.sender);
         emit BidPlaced(id, msg.sender, a.bidCount);
     }
@@ -455,11 +470,8 @@ contract DarkAuctionHouse is ZamaEthereumConfig {
             _applyTrait(w, trait);
             _mint(w, id, a.imageId, trait);
         }
-        if (winners > 0 && _hasPurse[a.seller] && clearing > 0) {
-            euint64 sellerPurse = FHE.add(_purse[a.seller], FHE.asEuint64(clearing * uint64(winners)));
-            _purse[a.seller] = sellerPurse;
-            FHE.allowThis(sellerPurse);
-            FHE.allow(sellerPurse, a.seller);
+        if (winners > 0 && clearing > 0) {
+            _payCreator(id, a.seller, clearing * uint64(winners));
         }
         emit EditionFinalized(id, clearing, uint16(winners), trait);
         emit AuctionFinalized(id, a.winner, clearing, trait);
@@ -492,30 +504,42 @@ contract DarkAuctionHouse is ZamaEthereumConfig {
             a.minted = 1;
             _applyTrait(winner, trait);
             _mint(winner, id, a.imageId, trait);
-            // The price the winner pays goes to the lot's creator — making
-            // lots others covet is how you grow your purse without bidding.
-            if (_hasPurse[a.seller] && price > 0) {
-                euint64 sellerPurse = FHE.add(_purse[a.seller], FHE.asEuint64(price));
-                _purse[a.seller] = sellerPurse;
-                FHE.allowThis(sellerPurse);
-                FHE.allow(sellerPurse, a.seller);
-            }
+            // The price the winner pays is burned; the creator earns 80%
+            // of its ETH value. Making lots others covet pays in ETH.
+            if (price > 0) _payCreator(id, a.seller, price);
         }
         emit AuctionFinalized(id, winner, price, trait);
     }
 
-    /// @dev Trait effects settle into the winner's encrypted purse:
-    ///      Cursed −50 (never below 0), Hollow ±0, Blessed +100, Radiant +250.
+    /// @dev Burn the chips winners paid and pay the creator 80% of their
+    ///      ETH value from the chip-sale pool (capped at the pool balance,
+    ///      so free starting chips can never drain it). House keeps 20%.
+    function _payCreator(uint256 id, address creator, uint64 chips) internal {
+        totalChipsBurned += chips;
+        uint256 owed = uint256(chips) * 1 ether * CREATOR_SHARE_PCT / (CHIPS_PER_ETH * 100);
+        uint256 pool = address(this).balance;
+        uint256 pay = owed > pool ? pool : owed;
+        if (pay > 0) {
+            totalCreatorPaidWei += pay;
+            (bool ok,) = payable(creator).call{value: pay}("");
+            if (!ok) totalCreatorPaidWei -= pay;
+            else emit CreatorPaid(creator, id, chips, pay);
+        }
+    }
+
+    /// @dev Trait effects settle into the winner's encrypted purse, scaled
+    ///      to the chip economy: Cursed −1,000 (never below 0), Hollow ±0,
+    ///      Blessed +2,000, Radiant +5,000.
     function _applyTrait(address winner, uint8 trait) internal {
         if (!_hasPurse[winner] || trait == 1) return;
         euint64 purse = _purse[winner];
         if (trait == 0) {
-            ebool canPay = FHE.ge(purse, FHE.asEuint64(50));
-            purse = FHE.select(canPay, FHE.sub(purse, FHE.asEuint64(50)), purse);
+            ebool canPay = FHE.ge(purse, FHE.asEuint64(1000));
+            purse = FHE.select(canPay, FHE.sub(purse, FHE.asEuint64(1000)), purse);
         } else if (trait == 2) {
-            purse = FHE.add(purse, FHE.asEuint64(100));
+            purse = FHE.add(purse, FHE.asEuint64(2000));
         } else if (trait == 3) {
-            purse = FHE.add(purse, FHE.asEuint64(250));
+            purse = FHE.add(purse, FHE.asEuint64(5000));
         } else {
             return;
         }

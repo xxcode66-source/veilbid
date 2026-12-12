@@ -41,7 +41,7 @@ export function CreateAuctionModal() {
         Anyone can bid — but nobody, including you, will see a single amount until the reveal.
         The lot's hidden trait (Cursed / Hollow / Blessed / Radiant) is sealed by encrypted
         randomness the moment you create it. Not even you know what you're selling —
-        but whatever price it fetches lands in your encrypted purse. You can't bid on your own lot.
+        and you earn 80% of the sale price in ETH — winners' chips are burned. You can't bid on your own lot.
         {demoMode ? " In Demo mode a rival bid drifts in after a few seconds." : ""}
       </p>
       <span className="mb-1.5 block text-sm font-semibold">Auction type</span>
