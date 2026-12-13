@@ -180,7 +180,7 @@ export function AuctionDetail({ id }: { id: number }) {
             <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-[var(--color-dim)]">
               <ShieldCheck size={17} className="mt-0.5 shrink-0 text-emerald-300" />
               Vickrey rules: the winner pays the <strong className="text-white">second-highest</strong> bid
-              (min. 25), never their own — so bid your true value. Ties go to the earlier bidder.
+              (min. 500), never their own — so bid your true value. Ties go to the earlier bidder.
               A bid above your purse silently counts as 0. And every lot hides a trait —
               Cursed, Hollow, Blessed or Radiant — sealed by encrypted randomness at creation.
             </p>
